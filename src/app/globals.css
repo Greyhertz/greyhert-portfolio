@@ -1,0 +1,238 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(0.985 0.004 95);
+  --foreground: oklch(0.16 0.01 85);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.16 0.01 85);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.16 0.01 85);
+  --primary: oklch(0.68 0.17 82);
+  --primary-foreground: oklch(0.14 0.02 85);
+  --secondary: oklch(0.95 0.015 92);
+  --secondary-foreground: oklch(0.2 0.01 85);
+  --muted: oklch(0.95 0.01 90);
+  --muted-foreground: oklch(0.48 0.015 85);
+  --accent: oklch(0.93 0.04 92);
+  --accent-foreground: oklch(0.18 0.02 85);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.89 0.015 90);
+  --input: oklch(0.89 0.015 90);
+  --ring: oklch(0.75 0.16 86);
+}
+
+.dark {
+  --background: oklch(0.12 0.008 85);
+  --foreground: oklch(0.96 0.01 95);
+  --card: oklch(0.16 0.01 85);
+  --card-foreground: oklch(0.96 0.01 95);
+  --popover: oklch(0.16 0.01 85);
+  --popover-foreground: oklch(0.96 0.01 95);
+  --primary: oklch(0.86 0.18 92);
+  --primary-foreground: oklch(0.14 0.015 85);
+  --secondary: oklch(0.21 0.012 85);
+  --secondary-foreground: oklch(0.95 0.01 95);
+  --muted: oklch(0.2 0.01 85);
+  --muted-foreground: oklch(0.7 0.015 90);
+  --accent: oklch(0.24 0.03 88);
+  --accent-foreground: oklch(0.96 0.02 95);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(0.28 0.02 88 / 70%);
+  --input: oklch(0.28 0.02 88 / 80%);
+  --ring: oklch(0.86 0.18 92);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+/* =========================================
+   HEXAGON BACKGROUND (THEME-AWARE)
+========================================= */
+
+.hex-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+  background: var(--background);
+  --hex-top: #a16207;
+  --hex-mid: #ca8a04;
+  --hex-low: #eab308;
+}
+
+/* Top ambient illumination (strongest at top, fades downward) */
+.hex-glow {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(110px);
+  pointer-events: none;
+}
+
+.hex-glow-top-center {
+  width: 900px;
+  height: 440px;
+  top: -240px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(250, 204, 21, 0.1);
+}
+
+.hex-glow-top-right {
+  width: 560px;
+  height: 360px;
+  top: -150px;
+  right: -80px;
+  background: rgba(234, 179, 8, 0.08);
+}
+
+/* SVG honeycomb canvas: lighter & brighter at top, fading toward bottom */
+.hex-grid-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.4;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.72) 28%,
+    rgba(0, 0, 0, 0.25) 62%,
+    transparent 94%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 1) 0%,
+    rgba(0, 0, 0, 0.72) 28%,
+    rgba(0, 0, 0, 0.25) 62%,
+    transparent 94%
+  );
+}
+
+.hex-cell-accent {
+  fill: rgba(234, 179, 8, 0.08);
+  stroke: rgba(234, 179, 8, 0.22);
+  stroke-width: 1;
+  animation: hex-cell-pulse 5s ease-in-out infinite alternate;
+}
+
+.hex-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at top center,
+    transparent 35%,
+    rgba(0, 0, 0, 0.04) 100%
+  );
+}
+
+/* Dark theme overrides */
+.dark .hex-background {
+  background: #070604;
+  --hex-top: #fef9c3;
+  --hex-mid: #facc15;
+  --hex-low: #ca8a04;
+}
+
+.dark .hex-glow-top-center {
+  background: rgba(254, 240, 138, 0.18);
+}
+
+.dark .hex-glow-top-right {
+  background: rgba(250, 204, 21, 0.14);
+}
+
+.dark .hex-grid-svg {
+  opacity: 0.9;
+}
+
+.dark .hex-cell-accent {
+  fill: rgba(250, 204, 21, 0.075);
+  stroke: rgba(254, 240, 138, 0.32);
+  filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.22));
+}
+
+.dark .hex-vignette {
+  background:
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      rgba(7, 6, 4, 0.25) 60%,
+      rgba(7, 6, 4, 0.85) 100%
+    ),
+    radial-gradient(
+      ellipse at top center,
+      transparent 30%,
+      rgba(7, 6, 4, 0.65) 100%
+    );
+}
+
+@keyframes hex-cell-pulse {
+  0% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0.5;
+  }
+}
+
+@media (max-width: 768px) {
+  .hex-glow {
+    filter: blur(80px);
+  }
+  .dark .hex-grid-svg {
+    opacity: 0.78;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hex-cell-accent {
+    animation: none !important;
+  }
+}
+
+@media print {
+  .hex-background {
+    display: none !important;
+  }
+}
